@@ -4,7 +4,7 @@
 // called in response to a file selection through the system file browser
 //
 /**
- * the `file_el_id` dom element is expected to be a input element of the 'file' type.
+ * the `file_el_id` dom element is expected to be an input element of the 'file' type.
  * 
  * @param {string} file_el_id - DOM element id 
  * @returns {Promise}
@@ -100,44 +100,72 @@ function generic_downloader(dataStr,down_link_element = DEFAULT_DOWNLOAD_LINK) {
 
 /**
  * 
- * @param {Array} items 
+ * Works on one item of a list of files returned by the interface
+ * 
  * @param {Array} files 
- * @returns {Promise} -- resolves to false or a pair file name/BLOB
- */
-function drop(items,files) {
-    //
+ * @returns {Promise} -- resolves to false or a tripple file name,file object,BLOB
+*/
+function drop_one(file) {
+        if ( !file ) {
+            throw new Error("drop-one: no file passed")
+        }
+	let p = new Promise((resolve,reject) => {
+		var reader = new FileReader();
+		let fname = file.name
+		reader.onload = (e) => {
+			let blob64 = e.target.result
+			resolve([fname,file,blob64])
+		};
+		reader.readAsDataURL(file)
+	})
+	return p
+}
+
+
+/**
+ * 
+ * Works a list of files returned by the interface
+ * 
+ * @param {Array} files 
+ * @returns {Promise} -- resolves to false or a list of tripples file name,file object,BLOB
+*/
+function drop(files) {
+	//
+	let promises = [];
+	//
+	[...files].forEach(async file_proper => {
+		promises.push(drop_one(file_proper))
+	});
+	//
+	return Promise.all(promises)
+}
+
+
+let file_types = {
+    "audio" : g_audio_files,
+    "image" : g_image_files,
+    "video" : g_video_files,
+    "text" : g_text_files,
+    "code" : g_code_files
+}
+
+window._x_file_types = file_types
+
+
+function convert_text(blob) {
+
     let p = new Promise((resolve,reject) => {
-        if ( items ) {
-            // Use DataTransferItemList interface to access the file(s)
-            for ( let i = 0; i < items.length; i++ ) {
-                if ( items[i].kind === 'file' ) {
-                    let file = items[i].getAsFile();
-                    let fname = file.name
-                    var reader = new FileReader();
-                        reader.onload = async (e) => {
-                            let blob64 = e.target.result
-                            resolve([fname,blob64])
-                        };
-                        reader.readAsDataURL(file)
-                    break
-                }
-            }
-        } else if ( files ) {
-            // Use DataTransfer interface to access the file(s)
-            for ( let i = 0; i < files.length; i++ ) {
-                let file = files[i].getAsFile();
-                let fname = file.name
-                reader.onload = (e) => {
-                    let blob64 = e.target.result
-                    resolve([fname,blob64])
-                };
-                reader.readAsDataURL(file)
-                break
-            }
-        } else {
-            reject(false)
+        try {
+            var reader = new FileReader();
+            reader.onload = (ev) => {
+                resolve(ev.target.result)
+            };
+            reader.readAsText(blob);        
+        } catch (e) {
+            reject(e)
         }
     })
+
     return p
 }
 
@@ -148,4 +176,5 @@ get_file_from_file_element
 get_blob_file_from_file_element
 generic_downloader
 drop
+convert_text
 */

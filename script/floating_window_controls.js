@@ -91,9 +91,9 @@ add_dragging()
 //  ------------------   resizing
 
 
+
 let resizers = {}
 let current_resizer = false
-
 
 function window_resize_event(e) {
     if (!current_resizer) return;
