@@ -1,6 +1,5 @@
 // MODULE: base64 (windowized)
 
-
 //$>>	base64ToBytes
 function base64ToBytes(str,url_no) {
 	let apha = url_no ? "base64" : "base64url"
@@ -12,20 +11,20 @@ function base64ToBytes(str,url_no) {
 	return utf8Bytes
 }
 
-
 //$>>	bytesToBase64
-function bytesToBase64(utf8Bytes,url_no) {
-	let apha = url_no ? "base64" : "base64url"
-
-	// Use the native toBase64() method with 'base64url' alphabet and no padding
-	const base64_type_String = utf8Bytes.toBase64({
-		alphabet: apha,
-		padding: false
-	});
-
-	return base64_type_String
+function bytesToBase64(bytes,url_no) {
+    let t_bytes = new Uint8Array(bytes);
+    if ( url_no ) {
+        let base64str = t_bytes.toBase64();
+        return base64str
+    } else {
+        let base64str = t_bytes.toBase64({
+            alphabet: 'base64url', 
+            omitPadding: false 
+        });
+        return base64str
+    }
 }
-
 
 
 //$>>	base64encode
@@ -38,9 +37,7 @@ function base64decode(str, decoder = new TextDecoder()) {
 	return decoder.decode(base64ToBytes(str));
 }
 
-
-
-
+//
 const BASE64_MARKER = ';base64,';
 //
 /**
@@ -87,4 +84,6 @@ bytesToBase64
 base64ToBytes
 base64encode
 base64decode
+convertDataURIToBinary
+blobToBase64
 */
